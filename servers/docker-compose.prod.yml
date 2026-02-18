@@ -1,0 +1,28 @@
+version: '3.8'
+
+services:
+  service1:
+    image: ${ECR_REPO_SERVICE1}:latest
+    ports:
+      - "5000:5000"
+    environment:
+      - FLASK_ENV=production
+    restart: always
+    logging:
+      driver: json-file
+      options:
+        max-size: "10m"
+        max-file: "3"
+
+  service2:
+    image: ${ECR_REPO_SERVICE2}:latest
+    ports:
+      - "5001:5001"
+    environment:
+      - FLASK_ENV=production
+    restart: always
+    logging:
+      driver: json-file
+      options:
+        max-size: "10m"
+        max-file: "3"

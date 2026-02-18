@@ -1,0 +1,73 @@
+============================================
+  Deployment Evidence - Microservices Demo
+  Date: 2026-02-18
+  Region: us-east-1
+============================================
+
+=== 1. ECR Repository Images ===
+
+$ aws ecr describe-images --repository-name service1
+Digest: sha256:f51c4f99fa542f924026ac0c87e72b718c4996424178afcef4eeef2e7e5e44d1
+Tags: latest
+Pushed: 2026-02-18T16:18:10.019000+00:00
+Size: 54867392 bytes
+
+$ aws ecr describe-images --repository-name service2
+Digest: sha256:37ee22521fb6374481cf2c2146bf7671e8068b7210620fb7e6eb07afe5ddd267
+Tags: latest
+Pushed: 2026-02-18T16:18:33.787000+00:00
+Size: 54867423 bytes
+
+=== 2. docker ps on EC2 Instance 1 (44.197.244.20) ===
+
+CONTAINER ID   IMAGE                                                          COMMAND                CREATED         STATUS         PORTS
+fafa689a0a1a   730335235172.dkr.ecr.us-east-1.amazonaws.com/service2:latest   "python service2.py"   3 minutes ago   Up 3 minutes   0.0.0.0:5001->5001/tcp
+7f1bf8506114   730335235172.dkr.ecr.us-east-1.amazonaws.com/service1:latest   "python service1.py"   3 minutes ago   Up 3 minutes   0.0.0.0:5000->5000/tcp
+
+=== 3. docker ps on EC2 Instance 2 (100.48.213.225) ===
+
+CONTAINER ID   IMAGE                                                          COMMAND                CREATED         STATUS         PORTS
+8d72d5628655   730335235172.dkr.ecr.us-east-1.amazonaws.com/service1:latest   "python service1.py"   3 minutes ago   Up 3 minutes   0.0.0.0:5000->5000/tcp
+99c4835bc6b6   730335235172.dkr.ecr.us-east-1.amazonaws.com/service2:latest   "python service2.py"   3 minutes ago   Up 3 minutes   0.0.0.0:5001->5001/tcp
+
+=== 4. ALB DNS + curl responses ===
+
+ALB DNS: microservices-demo-alb-630843003.us-east-1.elb.amazonaws.com
+
+$ curl http://microservices-demo-alb-630843003.us-east-1.elb.amazonaws.com/service1
+{"message":"Hello from Service 1","user_info":"No user info provided"}
+
+$ curl http://microservices-demo-alb-630843003.us-east-1.elb.amazonaws.com/service2
+{"message":"Hello from Service 2","user_info":"No user info provided"}
+
+=== 5. Verification Script Output ===
+
+============================================
+  Microservices Deployment Verification
+============================================
+ALB DNS: microservices-demo-alb-630843003.us-east-1.elb.amazonaws.com
+Region:  us-east-1
+
+=== ALB Endpoint Tests ===
+  Testing GET /service1 ... PASS (HTTP 200, body contains 'Service 1')
+  Testing GET /service2 ... PASS (HTTP 200, body contains 'Service 2')
+
+=== ECR Repository Tests ===
+  Checking ECR repository 'service1' ... PASS (730335235172.dkr.ecr.us-east-1.amazonaws.com/service1)
+  Checking ECR repository 'service2' ... PASS (730335235172.dkr.ecr.us-east-1.amazonaws.com/service2)
+  Checking ECR images in 'service1' ... PASS (3 image(s) found)
+  Checking ECR images in 'service2' ... PASS (3 image(s) found)
+
+=== Summary ===
+  Tests run: 6
+  Passed:    6
+  Failed:    0
+
+ALL CHECKS PASSED
+
+=== 6. Terraform Outputs ===
+
+alb_dns_name = "microservices-demo-alb-630843003.us-east-1.elb.amazonaws.com"
+ec2_public_ips = ["44.197.244.20", "100.48.213.225"]
+ecr_repository_url_service1 = "730335235172.dkr.ecr.us-east-1.amazonaws.com/service1"
+ecr_repository_url_service2 = "730335235172.dkr.ecr.us-east-1.amazonaws.com/service2"

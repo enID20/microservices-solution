@@ -1,0 +1,5 @@
+aws_region    = "us-east-1"
+my_ip         = "YOUR_PUBLIC_IP/32"    # e.g., "203.0.113.50/32"
+key_pair_name = "your-key-pair-name"   # Must exist in us-east-1
+project_name  = "microservices-demo"
+enable_asg    = false                  # Set to true to enable Auto Scaling Group (bonus)
